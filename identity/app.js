@@ -1,76 +1,80 @@
+'use strict';
 const menu = document.querySelector('.menu-toggle');
-const nav = document.querySelector('#navigation');
-const links = [...nav.querySelectorAll('a')];
+const nav = document.querySelector('#main-nav');
 function closeMenu() {
-  menu.setAttribute('aria-expanded', 'false');
+  if (!menu || !nav) return;
+  menu.setAttribute('aria-expanded','false');
   nav.classList.remove('open');
 }
-menu.addEventListener('click', () => {
-  const open = menu.getAttribute('aria-expanded') !== 'true';
-  menu.setAttribute('aria-expanded', String(open));
-  nav.classList.toggle('open', open);
-});
-links.forEach(link => link.addEventListener('click', closeMenu));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-document.addEventListener('click', event => {
-  if (!nav.contains(event.target) && !menu.contains(event.target)) closeMenu();
-});
-function updateActive() {
-  const marker = window.scrollY + 150;
-  let current = 'home';
-  for (const link of links) {
-    const section = document.querySelector(link.getAttribute('href'));
-    if (section && section.offsetTop <= marker) current = section.id;
-  }
-  links.forEach(link => {
-    const active = link.hash === '#' + current;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
+if (menu && nav) {
+  menu.addEventListener('click',()=>{
+    const open=menu.getAttribute('aria-expanded')!=='true';
+    menu.setAttribute('aria-expanded',String(open));
+    nav.classList.toggle('open',open);
   });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+  document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!menu.contains(e.target))closeMenu();});
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
 }
-window.addEventListener('scroll', updateActive, {passive:true});
-window.addEventListener('resize', updateActive);
-updateActive();
-document.querySelector('#year').textContent = new Date().getFullYear();
-let timer;
-function toast(message) {
-  const node = document.querySelector('.toast');
-  node.textContent = message;
-  node.style.display = 'block';
-  clearTimeout(timer);
-  timer = setTimeout(() => node.style.display = 'none', 2800);
+const year=document.querySelector('[data-year]');
+if(year)year.textContent=new Date().getFullYear();
+let toastTimer;
+function notify(message){
+  const t=document.querySelector('.toast');
+  if(!t)return;
+  t.textContent=message;t.classList.add('visible');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),3000);
 }
-document.querySelector('#share').addEventListener('click', async () => {
-  const url = location.href.split('#')[0];
-  try {
-    if (navigator.share) await navigator.share({title:'Xeno7YT Digital Identity',url});
-    else { await navigator.clipboard.writeText(url); toast('Profile link copied'); }
-  } catch (error) {
-    if (error.name !== 'AbortError') {
-      try { await navigator.clipboard.writeText(url); toast('Profile link copied'); }
-      catch { toast('Copy the address from your browser'); }
-    }
+async function copyText(value){
+  try{await navigator.clipboard.writeText(value);notify('Copied to clipboard');}
+  catch{
+    const el=document.createElement('textarea');el.value=value;el.style.position='fixed';el.style.opacity='0';document.body.append(el);el.select();
+    const ok=document.execCommand('copy');el.remove();notify(ok?'Copied to clipboard':'Copy the displayed address manually');
   }
-});
-document.querySelector('#save-card').addEventListener('click', () => {
-  const paths = Array.from({length:25}, (_,i) => {
-    const r = 50+i*11;
-    return '<ellipse cx="650" cy="120" rx="'+(r*1.5)+'" ry="'+r+'"/>';
-  }).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
-  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#41271e"/><stop offset="1" stop-color="#141719"/></linearGradient></defs>
-  <rect x="2" y="2" width="996" height="596" rx="30" fill="url(#bg)" stroke="#a46649" stroke-width="3"/>
-  <g fill="none" stroke="#9d5737" opacity=".35" stroke-width="2">${paths}</g>
-  <g font-family="Arial,sans-serif" fill="#f2f1ed">
-  <text x="54" y="78" font-size="27" letter-spacing="4" fill="#ff9b58">XENO7YT / DIGITAL IDENTITY</text>
-  <path transform="translate(52 190) scale(1.8)" fill="#ff7944" d="M8 15h22l20 25 20-25h22L62 50l30 35H69L50 61 30 85H8l30-35z"/>
-  <text x="260" y="255" font-size="21" letter-spacing="4" fill="#ff9b58">CREATOR PROFILE</text>
-  <text x="255" y="345" font-size="85" font-weight="bold">Xeno7YT</text>
-  <path d="M54 490H946" stroke="#a46649"/><text x="54" y="540" font-size="24" letter-spacing="3" fill="#d7b6a6">CREATOR · GAMER · STUDENT · CODER</text>
-  </g></svg>`;
-  const url = URL.createObjectURL(new Blob([svg], {type:'image/svg+xml'}));
-  const a = document.createElement('a'); a.href=url; a.download='Xeno7YT-Digital-Identity.svg';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000);
-  toast('Identity card saved');
+}
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText(b.dataset.copy)));
+document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',async()=>{
+  const url=new URL('index.html',location.href).href;
+  try{if(navigator.share)await navigator.share({title:'Xeno7YT Digital Identity',url});else await copyText(url);}
+  catch(e){if(e.name!=='AbortError')await copyText(url);}
+}));
+const payments=window.XENO_PAYMENTS;
+if(payments && document.querySelector('#upi-open')){
+  const upi=document.querySelector('#upi-open'),amount=document.querySelector('#amount');
+  function updateUPI(){
+    const params=new URLSearchParams({pa:payments.upiId,pn:'Xeno7YT',cu:'INR'});
+    if(amount.value && amount.validity.valid)params.set('am',amount.value);
+    upi.href='upi://pay?'+params.toString();
+  }
+  amount.addEventListener('input',updateUPI);
+  upi.addEventListener('click',e=>{if(!amount.reportValidity())e.preventDefault();else updateUPI();});
+  updateUPI();
+  const ltc=payments.litecoinAddress.trim();
+  if(ltc){
+    document.querySelector('#ltc-pending').hidden=true;
+    const box=document.querySelector('#ltc-ready');box.hidden=false;
+    document.querySelector('#ltc-address').textContent=ltc;
+    document.querySelector('#ltc-copy').addEventListener('click',()=>copyText(ltc));
+    document.querySelector('#ltc-open').href='litecoin:'+encodeURIComponent(ltc);
+  }
+}
+const cardButton=document.querySelector('#download-card');
+if(cardButton)cardButton.addEventListener('click',async()=>{
+  try{
+    const avatar=new Image();avatar.src='avatar.webp';await avatar.decode();
+    const c=document.createElement('canvas');c.width=1200;c.height=720;
+    const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,720);
+    g.addColorStop(0,'#33231e');g.addColorStop(1,'#14171a');x.fillStyle=g;x.fillRect(0,0,1200,720);
+    x.strokeStyle='#ff704355';x.lineWidth=2;
+    for(let i=0;i<22;i++){x.beginPath();x.ellipse(1120,40,80+i*26,40+i*17,-.2,0,Math.PI*2);x.stroke();}
+    x.fillStyle='#ff7043';x.font='600 25px sans-serif';x.fillText('XENO7YT  /  DIGITAL IDENTITY',54,69);
+    x.save();x.beginPath();x.roundRect(54,175,220,220,35);x.clip();x.drawImage(avatar,54,175,220,220);x.restore();
+    x.fillStyle='#f4f2ed';x.font='700 82px sans-serif';x.fillText('Xeno7YT',310,285);
+    x.fillStyle='#b9b1aa';x.font='30px sans-serif';x.fillText('Creator profile',314,341);
+    x.strokeStyle='#725248';x.beginPath();x.moveTo(54,540);x.lineTo(1146,540);x.stroke();
+    x.fillStyle='#e9d8cd';x.font='500 28px sans-serif';x.fillText('CREATOR  ·  GAMER  ·  STUDENT  ·  CODER',54,604);
+    const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('Export failed');
+    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Xeno7YT-Identity-Card.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('Identity card saved');
+  }catch{notify('Unable to save the card on this device');}
 });

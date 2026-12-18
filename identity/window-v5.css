@@ -1,0 +1,31 @@
+@import url("motion-v4.css");
+@view-transition{navigation:auto}
+html.origin-reveal::view-transition-old(root){animation:none}
+html.origin-reveal::view-transition-new(root){animation:window-reveal 380ms cubic-bezier(.2,.75,.2,1) both}
+@keyframes window-reveal{
+ from{clip-path:inset(var(--reveal-y) calc(100% - var(--reveal-x)) calc(100% - var(--reveal-y)) var(--reveal-x) round 14px);opacity:.85}
+ to{clip-path:inset(0 round 0);opacity:1}
+}
+.window-dialog{position:fixed;inset:0;margin:auto;width:min(440px,calc(100% - 36px));max-height:calc(100% - 40px);overflow:auto;padding:24px;border:1px solid var(--border);border-radius:18px;background:var(--surface);color:var(--text);box-shadow:0 24px 80px #0006}
+.window-dialog::backdrop{background:#07090b99;backdrop-filter:blur(3px)}
+.window-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.window-head h2{font-size:24px;letter-spacing:-.045em}
+.window-close{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:22px;line-height:1}
+.window-dialog p{color:var(--muted);font-size:15px;margin:8px 0 16px}
+.window-dialog .window-url{display:block;overflow-wrap:anywhere;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--bg);font:500 13px/1.5 ui-monospace,monospace;margin:10px 0 15px}
+.window-actions{display:flex;flex-wrap:wrap;gap:8px}
+.card-details-button{position:absolute;left:17px;bottom:15px;border:1px solid #474348;border-radius:7px;background:#17191de8;color:#f2f1ef;font-size:13px;font-weight:650;padding:7px 11px}
+.card-details-button:hover{background:#292a2e}
+.window-profile{display:flex;align-items:center;gap:13px}
+.window-profile img{width:64px;height:64px;border-radius:12px}
+.window-profile strong{font-size:24px;letter-spacing:-.05em}
+@keyframes skeleton-flow{to{background-position:-200% 0}}
+.media-skeleton{background:linear-gradient(100deg,var(--surface-2) 24%,var(--border) 45%,var(--surface-2) 65%);background-size:200% 100%;animation:skeleton-flow 1.3s linear infinite}
+.js-motion img[data-skeleton]:not(.image-ready){opacity:0}
+.js-motion img[data-skeleton].image-ready{animation:image-appear 200ms ease-out}
+@keyframes image-appear{from{opacity:.3}to{opacity:1}}
+@media(max-width:740px){.card-details-button{left:10px;bottom:10px;font-size:12px;padding:5px 8px}.window-dialog{padding:19px}}
+@media(prefers-reduced-motion:reduce){
+ html.origin-reveal::view-transition-new(root),html.origin-reveal::view-transition-old(root){animation:none!important}
+ .media-skeleton,.js-motion img[data-skeleton].image-ready{animation:none!important}
+}

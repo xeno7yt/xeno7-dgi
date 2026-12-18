@@ -116,3 +116,10 @@ if(qrToggle)qrToggle.addEventListener('click',()=>{
   panel.hidden=!open;qrToggle.setAttribute('aria-expanded',String(open));
   qrToggle.textContent=open?'Hide QR code ↑':'Generate QR code ↓';
 });
+
+const ltcQrToggle=document.querySelector('#ltc-qr-toggle');
+if(ltcQrToggle)ltcQrToggle.addEventListener('click',()=>{
+  const panel=document.querySelector('#ltc-qr-panel'),open=panel.hidden;
+  panel.hidden=!open;ltcQrToggle.setAttribute('aria-expanded',String(open));
+  ltcQrToggle.textContent=open?'Hide Litecoin QR code':'Show Litecoin QR code';
+});

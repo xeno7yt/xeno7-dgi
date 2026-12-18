@@ -1,0 +1,54 @@
+@import url("identity-v3.css");
+:root{--motion-fast:150ms;--motion-normal:240ms;--ease-out:cubic-bezier(.2,.7,.2,1)}
+:root[data-theme="light"]{color-scheme:light;--bg:#f5f4f1;--surface:#fff;--surface-2:#eae8e4;--border:#d9d6d0;--text:#202124;--muted:#555b61;--dim:#62686e;--accent:#b83e32;--accent-hover:#a63228}
+:root[data-theme="light"] .site-header{background:#f5f4f1f2}
+:root[data-theme="light"] .primary{background:#f36a5e;color:#1a100e}
+:root[data-theme="light"] .primary:hover{background:#ff8075}
+:root[data-theme="light"] .identity-stage,:root[data-theme="light"] .card-preview{color:#f2f1ef}
+:root[data-theme="light"] .secondary{border-color:var(--border)}
+:root[data-theme="light"] .social-icon,:root[data-theme="light"] .payment-icon{background:#fbe8e4;border-color:#ebc9c1}
+:root[data-theme="light"] .amount-field{border-color:var(--border)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--muted)}
+.theme-toggle:hover{color:var(--text);background:var(--surface-2)}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle .sun,:root[data-theme="light"] .theme-toggle .moon{display:none}
+:root[data-theme="light"] .theme-toggle .sun{display:block}
+.button,.feature-card,.platform-feature,.social-row,.theme-toggle,.share-button,.menu-button,.site-header nav a{transition:background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast),transform var(--motion-fast) var(--ease-out)}
+.button:active,.theme-toggle:active,.flip-control:active{transform:scale(.97)}
+.feature-card:active,.platform-feature:active,.social-row:active{transform:scale(.985)}
+.scroll-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;z-index:30;pointer-events:none}
+.mobile-nav{display:none}
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:fade-out 120ms ease-out}
+::view-transition-new(root){animation:fade-in 200ms var(--ease-out)}
+@keyframes fade-out{to{opacity:0}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@supports not (view-transition-name:root){main{animation:page-in 220ms var(--ease-out)}}
+@keyframes page-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:740px){
+ .site-header .menu-button{display:none}
+ .site-header .share-button{display:inline-flex}
+ .mobile-nav{display:flex;position:fixed;z-index:15;bottom:max(10px,env(safe-area-inset-bottom));left:12px;right:12px;padding:5px;gap:2px;background:#191c20ed;border:1px solid #3a3d43;border-radius:15px;backdrop-filter:blur(18px);box-shadow:0 6px 24px #0005}
+ :root[data-theme="light"] .mobile-nav{background:#fffffff0;border-color:var(--border);box-shadow:0 5px 20px #0002}
+ .mobile-nav a{position:relative;flex:1;min-width:0;min-height:49px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:10px;color:var(--muted);font-size:10px;font-weight:700;line-height:1.2;transition:background var(--motion-fast),color var(--motion-fast),transform var(--motion-fast)}
+ .mobile-nav a svg{width:19px;height:19px}
+ .mobile-nav a[aria-current="page"]{color:var(--accent);background:#f36a5e19}
+ .mobile-nav a:active{transform:scale(.94)}
+ .site-footer{margin-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(78px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
+.theme-toggle span{display:flex;align-items:center;justify-content:center}
+:root[data-theme="light"] .card-face{color:#f2f1ef}
+.media-loading{background:linear-gradient(100deg,#25282c 25%,#34383d 45%,#25282c 65%);background-size:220% 100%;animation:media-wait 1.4s linear infinite}
+.media-loading img{opacity:0}
+.media-ready img{animation:media-in 220ms ease-out}
+@keyframes media-wait{to{background-position:-220% 0}}
+@keyframes media-in{from{opacity:.35}to{opacity:1}}
+@media(max-width:740px){
+ .mobile-nav a[aria-current="page"]{transition:background 180ms ease-out,color 180ms ease-out}
+ .header-inner{gap:8px}
+}

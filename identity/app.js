@@ -64,17 +64,55 @@ if(cardButton)cardButton.addEventListener('click',async()=>{
     const avatar=new Image();avatar.src='avatar.webp';await avatar.decode();
     const c=document.createElement('canvas');c.width=1200;c.height=720;
     const x=c.getContext('2d'),g=x.createLinearGradient(0,0,1200,720);
-    g.addColorStop(0,'#33231e');g.addColorStop(1,'#14171a');x.fillStyle=g;x.fillRect(0,0,1200,720);
-    x.strokeStyle='#ff704355';x.lineWidth=2;
+    g.addColorStop(0,'#322024');g.addColorStop(1,'#14171a');x.fillStyle=g;x.fillRect(0,0,1200,720);
+    x.strokeStyle='#f04e5055';x.lineWidth=2;
     for(let i=0;i<22;i++){x.beginPath();x.ellipse(1120,40,80+i*26,40+i*17,-.2,0,Math.PI*2);x.stroke();}
-    x.fillStyle='#ff7043';x.font='600 25px sans-serif';x.fillText('XENO7YT  /  DIGITAL IDENTITY',54,69);
+    x.fillStyle='#f04e50';x.font='600 25px sans-serif';x.fillText('XENO7YT  /  DIGITAL IDENTITY',54,69);
     x.save();x.beginPath();x.roundRect(54,175,220,220,35);x.clip();x.drawImage(avatar,54,175,220,220);x.restore();
     x.fillStyle='#f4f2ed';x.font='700 82px sans-serif';x.fillText('Xeno7YT',310,285);
     x.fillStyle='#b9b1aa';x.font='30px sans-serif';x.fillText('Creator profile',314,341);
-    x.strokeStyle='#725248';x.beginPath();x.moveTo(54,540);x.lineTo(1146,540);x.stroke();
+    x.strokeStyle='#754548';x.beginPath();x.moveTo(54,540);x.lineTo(1146,540);x.stroke();
     x.fillStyle='#e9d8cd';x.font='500 28px sans-serif';x.fillText('CREATOR  ·  GAMER  ·  STUDENT  ·  CODER',54,604);
     const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
     if(!blob)throw Error('Export failed');
     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Xeno7YT-Identity-Card.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);notify('Identity card saved');
   }catch{notify('Unable to save the card on this device');}
+});
+
+document.querySelectorAll('.flip-card').forEach(card=>{
+  const inner=card.querySelector('.card-inner');
+  let flipped=false,startX=0,dragging=false,moved=false,suppress=false;
+  function toggle(){
+    flipped=!flipped;
+    card.classList.toggle('flipped',flipped);
+    card.setAttribute('aria-pressed',String(flipped));
+    card.setAttribute('aria-label',flipped?'Flip identity card to front':'Flip identity card to back');
+  }
+  card.addEventListener('click',()=>{if(suppress){suppress=false;return;}toggle();});
+  card.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    startX=e.clientX;dragging=true;moved=false;
+    card.setPointerCapture(e.pointerId);
+  });
+  card.addEventListener('pointermove',e=>{
+    if(!dragging)return;
+    const dx=e.clientX-startX;
+    if(Math.abs(dx)>8)moved=true;
+    if(moved){inner.style.transition='none';inner.style.transform='rotateY('+((flipped?180:0)+dx*.55)+'deg)';}
+  });
+  function finish(e,cancel){
+    if(!dragging)return;
+    dragging=false;
+    const dx=e.clientX-startX;
+    inner.style.transition='';inner.style.transform='';
+    if(moved){suppress=true;setTimeout(()=>suppress=false,0);if(!cancel&&Math.abs(dx)>35)toggle();}
+  }
+  card.addEventListener('pointerup',e=>finish(e,false));
+  card.addEventListener('pointercancel',e=>finish(e,true));
+});
+const qrToggle=document.querySelector('#qr-toggle');
+if(qrToggle)qrToggle.addEventListener('click',()=>{
+  const panel=document.querySelector('#qr-panel'),open=panel.hidden;
+  panel.hidden=!open;qrToggle.setAttribute('aria-expanded',String(open));
+  qrToggle.textContent=open?'Hide QR code ↑':'Generate QR code ↓';
 });
